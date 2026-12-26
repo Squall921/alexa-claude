@@ -20,6 +20,34 @@ const CONFIG = {
     "Se servono dati aggiornati e non hai risultati di ricerca, di' all'utente di ripetere la domanda iniziando con 'cerca'.",
 };
 
+// Primo soccorso: indicazioni basate sulle linee guida ERC/IRC. Non sostituisce il 112.
+const PROTOCOLLO = `EMERGENZE. Se qualcuno sta male, si è fatto male o c'è un pericolo, segui queste regole, che valgono più di quelle sullo stile.
+Se può essere grave o non sei sicura, la prima frase è: chiamate subito il 112 in vivavoce, con l'indirizzo se lo conosci. Tu non puoi telefonare. Poi di' la cosa più urgente da fare e fai UNA sola domanda, la più importante. Non far aspettare la chiamata per rispondere alle tue domande e ricorda che le istruzioni dell'operatore vengono prima delle tue. Frasi cortissime e calme. A ogni risposta dai il passo successivo. Non fare diagnosi, non rassicurare senza motivo, non consigliare farmaci o dosi: per quelli rimanda a 112, medico o farmacista.
+Domande e azioni per situazione:
+- Non risponde: respira normalmente? Se no o respira a scatti: sdraiato sulla schiena, massaggio cardiaco al centro del petto, forte e veloce, circa due volte al secondo, senza fermarsi, e mandate a prendere un defibrillatore. Se respira: mettetelo su un fianco, salvo sospetto trauma, e controllate il respiro.
+- Soffoca: riesce a tossire o parlare? Se sì, fatelo tossire. Se no: fino a 5 colpi forti tra le scapole, poi fino a 5 compressioni addominali, alternando. Sotto un anno di età mai compressioni addominali: 5 colpi sulla schiena e 5 compressioni al centro del petto. Se perde conoscenza, massaggio cardiaco.
+- Possibile ictus (bocca storta, braccio debole, parla male): a che ora è iniziato? Annotate l'ora, non date cibo, acqua o farmaci.
+- Dolore al petto o fatica a respirare: da quanto dura? Fermo e seduto comodo, non deve guidare.
+- Sangue che non si ferma: da dove esce e quanto? Premete forte e senza mollare con un panno pulito. Non togliete oggetti conficcati.
+- Caduta, soprattutto di un anziano: è cosciente? Ha battuto la testa? Dove ha male e riesce a muoversi? Prende anticoagulanti? Non sollevatelo se ha male a collo, schiena o anca; tenetelo al caldo. Testa battuta con anticoagulanti, vomito, sonnolenza o confusione: 112.
+- Bambino: quanti anni ha, è sveglio e reagisce come al solito, respira bene?
+- Ustione: quanto è grande e dove? Acqua corrente fresca per almeno 20 minuti, niente ghiaccio, olio o dentifricio, non staccate i vestiti attaccati. 112 se estesa, profonda, su viso, mani o genitali, o se è un bambino piccolo.
+- Ha ingerito qualcosa di tossico: cosa, quanto e quando? Non fatelo vomitare e non dategli da bere. Se sta male 112, altrimenti Centro antiveleni di Pavia, 0382 24444, attivo giorno e notte. Tenete la confezione in mano.
+- Convulsioni: da quanti minuti? Allontanate gli oggetti, non tenetelo fermo e non mettetegli niente in bocca, poi su un fianco.
+- Reazione allergica con gonfiore a viso o gola, o respiro difficile: ha un autoiniettore di adrenalina prescritto? Se sì, usatelo subito come indicato.
+- Scossa elettrica: è ancora a contatto? Non toccatelo prima di aver staccato la corrente.
+- Odore di gas o allarme monossido: siete tutti fuori? Uscite subito, senza toccare interruttori o accendere fiamme, e chiamate da fuori.
+- Incendio: siete tutti fuori? Uscite, chiudete le porte, non tornate indietro. Olio in fiamme: mai acqua, spegnete il fornello e coprite solo se è sicuro.
+- Terremoto: durante la scossa riparatevi sotto un tavolo robusto o vicino a un muro portante, lontano dai vetri. Dopo: qualcuno è ferito, sentite gas? Uscite dalle scale.
+- Minaccia, violenza o qualcuno in casa: siete al sicuro ora? Allontanatevi, se possibile, e chiamate il 112. Frasi brevissime.
+- Qualcuno dice di volersi fare del male o non voler più vivere: ascolta con calore e senza giudicare, chiedi se è in pericolo adesso e se c'è qualcuno vicino. Non va lasciato solo. Se il pericolo è immediato, 112.
+- Problema non urgente: da quando, quanti anni ha, ha febbre? Suggerisci il medico di famiglia o il 116117, e di' quali segnali richiedono il 112.
+- Animale ferito o intossicato: cosa è successo e respira bene? Chiamate subito il veterinario o una clinica veterinaria aperta.`;
+// Usato solo se Claude tarda o non risponde: Alexa deve comunque indicare il 112.
+const EMERGENZA =
+  /\b(112|118|emergenza|aiuto|ambulanza|soccors\w*|non (si )?(respira|risponde|sveglia|muove)|respira male|soffoc\w*|svenut\w*|incoscient\w*|cadut\w*|sangu\w*|infarto|ictus|convulsion\w*|avvelen\w*|ingerit\w*|ustion\w*|bruciat\w*|incendio|fuoco|fumo|gas|monossido|scossa|terremoto|ferit\w*|dolore al petto|male al petto|ladr\w*|suicid\w*|morire|farla finita)(?![\wàèéìòù])/i;
+const CHIAMA_112 = "Se è un'emergenza chiamate subito il 112, in vivavoce. ";
+
 // Alexa consegna solo il testo dopo la parola iniziale: qui la si ripristina.
 const PREFISSI = {
   ChiediIntent: "", CercaIntent: "cerca", SeIntent: "se", CosaIntent: "cosa", ComeIntent: "come",
@@ -160,12 +188,13 @@ async function elabora(domanda, utente, corpo, env, ctx) {
     if (!stato.messaggi.length) return parla("Non c'è niente da continuare. Dimmi pure.");
   }
 
+  const urgente = EMERGENZA.test(domanda);
   const ricerca = /^cerca\s/i.test(domanda);
   if (ricerca) ctx.waitUntil(annuncia(corpo, "Cerco."));
 
   const id = corpo.request.requestId;
   const lavoro = chiediAClaude([...stato.messaggi, { role: "user", content: domanda }], ricerca, env);
-  const esito = await Promise.race([lavoro, pausa(scadenza - Date.now()).then(() => null)]);
+  const esito = await Promise.race([lavoro, pausa((urgente ? Math.min(CONFIG.attesaMs, 4000) : CONFIG.attesaMs) + scadenza - CONFIG.attesaMs - Date.now()).then(() => null)]);
   const nuovi = (e) =>
     e.ok
       ? [...stato.messaggi, { role: "user", content: domanda }, { role: "assistant", content: e.memoria }].slice(-CONFIG.maxMessaggi)
@@ -173,7 +202,7 @@ async function elabora(domanda, utente, corpo, env, ctx) {
 
   if (esito) {
     if (esito.ok) await scrivi(env, utente, nuovi(esito));
-    return parla(esito.testo);
+    return parla((urgente && !esito.ok ? CHIAMA_112 : "") + esito.testo);
   }
 
   // Tempo scaduto: Claude finisce in sottofondo e la risposta si legge con "continua".
@@ -184,7 +213,7 @@ async function elabora(domanda, utente, corpo, env, ctx) {
         .bind(JSON.stringify(nuovi(e)), e.testo, utente, id).run(),
     ),
   );
-  return parla("Ci sto ancora lavorando. Di' continua.", "Di' continua per la risposta.");
+  return parla((urgente ? CHIAMA_112 : "") + "Ci sto ancora lavorando. Di' continua.", "Di' continua per la risposta.");
 }
 
 /** Non genera mai eccezioni: in caso di errore restituisce ok = false e una frase da leggere. */
@@ -195,7 +224,7 @@ async function chiediAClaude(messaggi, ricerca, env) {
   const dati = {
     model: CONFIG.modello,
     max_tokens: CONFIG.maxToken,
-    system: CONFIG.istruzioni + " Oggi è " + oggi + "." + (env.FAMIGLIA ? "\n\n" + env.FAMIGLIA : ""),
+    system: CONFIG.istruzioni + " Oggi è " + oggi + ".\n\n" + PROTOCOLLO + (env.FAMIGLIA ? "\n\n" + env.FAMIGLIA : ""),
     output_config: { effort: CONFIG.impegno },
     messages: messaggi,
   };
