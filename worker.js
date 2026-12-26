@@ -1,6 +1,6 @@
 // Claudio: skill Alexa privata che risponde con Claude. Gira su Cloudflare Workers.
 // Impostazioni del Worker: flag nodejs_compat, database D1 collegato come DB,
-// variabile SKILL_ID, segreti ANTHROPIC_API_KEY e FAMIGLIA (facoltativo: dati di casa).
+// variabile SKILL_ID, segreto ANTHROPIC_API_KEY, variabili FAMIGLIA* (facoltative: dati di casa).
 // Mai scrivere chiavi o dati personali in questo file.
 import { X509Certificate, createVerify } from "node:crypto";
 
@@ -220,11 +220,12 @@ async function elabora(domanda, utente, corpo, env, ctx) {
 async function chiediAClaude(messaggi, ricerca, env) {
   const errore = (testo) => ({ ok: false, testo });
   if (!env.ANTHROPIC_API_KEY) return errore("Manca la chiave API.");
+  const casa = Object.keys(env).filter((k) => k.startsWith("FAMIGLIA")).sort().map((k) => "\n\n" + env[k]).join("");
   const oggi = new Date().toLocaleDateString("it-IT", { timeZone: "Europe/Rome", dateStyle: "full" });
   const dati = {
     model: CONFIG.modello,
     max_tokens: CONFIG.maxToken,
-    system: CONFIG.istruzioni + " Oggi è " + oggi + ".\n\n" + PROTOCOLLO + (env.FAMIGLIA ? "\n\n" + env.FAMIGLIA : ""),
+    system: CONFIG.istruzioni + " Oggi è " + oggi + ".\n\n" + PROTOCOLLO + casa,
     output_config: { effort: CONFIG.impegno },
     messages: messaggi,
   };
