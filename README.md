@@ -2,6 +2,7 @@
 
 Skill privata e non ufficiale: "Alexa, chiedi a claudio ..." oppure "Alexa, apri claudio".
 
-Si importa nella console Alexa come skill Alexa-hosted (Python), lingua Italian (IT), con Import skill.
+- `worker.js`: il programma, su Cloudflare Workers (flag `nodejs_compat`, database D1 `DB`, variabile `SKILL_ID`, segreto `ANTHROPIC_API_KEY`).
+- `skill-package/interactionModels/custom/it-IT.json`: le frasi, da incollare nel JSON Editor della console Alexa.
 
-La chiave API va inserita solo in `lambda/config.py` dentro la console Alexa, mai in questo repository pubblico.
+La chiave API va inserita solo come segreto su Cloudflare, mai in questo repository pubblico.
