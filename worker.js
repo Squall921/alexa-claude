@@ -1,6 +1,7 @@
 // Claudio: skill Alexa privata che risponde con Claude. Gira su Cloudflare Workers.
 // Impostazioni del Worker: flag nodejs_compat, database D1 collegato come DB,
-// variabile SKILL_ID e segreto ANTHROPIC_API_KEY. Mai scrivere la chiave in questo file.
+// variabile SKILL_ID, segreti ANTHROPIC_API_KEY e FAMIGLIA (facoltativo: dati di casa).
+// Mai scrivere chiavi o dati personali in questo file.
 import { X509Certificate, createVerify } from "node:crypto";
 
 const CONFIG = {
@@ -194,7 +195,7 @@ async function chiediAClaude(messaggi, ricerca, env) {
   const dati = {
     model: CONFIG.modello,
     max_tokens: CONFIG.maxToken,
-    system: CONFIG.istruzioni + " Oggi è " + oggi + ".",
+    system: CONFIG.istruzioni + " Oggi è " + oggi + "." + (env.FAMIGLIA ? "\n\n" + env.FAMIGLIA : ""),
     output_config: { effort: CONFIG.impegno },
     messages: messaggi,
   };
