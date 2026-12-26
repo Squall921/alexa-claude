@@ -1,0 +1,232 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "claudio",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "CercaIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cerca {query}",
+            "cerca online {query}",
+            "cercami {query}",
+            "di cercare {query}"
+          ]
+        },
+        {
+          "name": "ChiediIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "chiedi {query}",
+            "chiedigli {query}",
+            "dimmi {query}",
+            "spiegami {query}",
+            "raccontami {query}",
+            "domanda {query}",
+            "parlami di {query}",
+            "aiutami a {query}",
+            "scrivi {query}",
+            "traduci {query}",
+            "di {query}"
+          ]
+        },
+        {
+          "name": "SeIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "se {query}"
+          ]
+        },
+        {
+          "name": "CosaIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "cosa {query}",
+            "che cosa {query}",
+            "che {query}"
+          ]
+        },
+        {
+          "name": "ComeIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "come {query}"
+          ]
+        },
+        {
+          "name": "PercheIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "perché {query}"
+          ]
+        },
+        {
+          "name": "QuandoIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quando {query}"
+          ]
+        },
+        {
+          "name": "DoveIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "dove {query}"
+          ]
+        },
+        {
+          "name": "ChiIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "chi {query}"
+          ]
+        },
+        {
+          "name": "QualeIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quale {query}",
+            "qual {query}",
+            "quali {query}"
+          ]
+        },
+        {
+          "name": "QuantoIntent",
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "quanto {query}",
+            "quanti {query}",
+            "quanta {query}",
+            "quante {query}"
+          ]
+        },
+        {
+          "name": "ContinuaIntent",
+          "samples": [
+            "continua",
+            "vai avanti",
+            "prosegui",
+            "sì continua"
+          ]
+        },
+        {
+          "name": "DimenticaIntent",
+          "samples": [
+            "dimentica tutto",
+            "cancella la memoria",
+            "ricomincia da capo"
+          ]
+        }
+      ],
+      "types": []
+    },
+    "dialog": {
+      "intents": [
+        {
+          "name": "ChiediIntent",
+          "delegationStrategy": "SKILL_RESPONSE",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "query",
+              "type": "AMAZON.SearchQuery",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Query"
+              }
+            }
+          ]
+        }
+      ],
+      "delegationStrategy": "SKILL_RESPONSE"
+    },
+    "prompts": [
+      {
+        "id": "Elicit.Query",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "Cosa vuoi sapere?"
+          }
+        ]
+      }
+    ]
+  }
+}
